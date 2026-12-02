@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Purchase Prediction System</title>
+<meta name="description" content="A machine learning mini project that predicts whether a customer will buy, using a Decision Tree. Try the live predictor, read the method and see the honest results.">
+<meta name="theme-color" content="#0B3C49">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B3C49'/%3E%3Cpath d='M16 7v7M16 14l-6 6M16 14l6 6' stroke='%23F2B134' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='7' r='3' fill='%23E36414'/%3E%3Ccircle cx='10' cy='22' r='3' fill='%23fff'/%3E%3Ccircle cx='22' cy='22' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="#top">Customer Purchase Prediction</a>
+  <nav aria-label="Sections">
+    <a href="#project">Project</a><a href="#data">Data</a><a href="#method">Method</a><a href="#results">Results</a><a href="#compare">Comparison</a><a href="#files">Files</a>
+  </nav>
+</div></header>
+
+<main id="top">
+<section class="hero" aria-labelledby="hero-title"><div class="wrap">
+  <div>
+    <h1 id="hero-title">Will this customer buy?</h1>
+    <p class="lede">A Decision Tree trained on 500 customers answers that. Change the customer’s details and watch the tree decide.</p>
+    <div class="btn-row"><a class="btn" href="#method">How it works</a><a class="btn ghost" href="#results">See the results</a></div>
+    <ul class="hero-facts">
+      <li><b>500</b><span>customers</span></li>
+      <li><b>5</b><span>features</span></li>
+      <li><b>62.0%</b><span>test accuracy</span></li>
+    </ul>
+    <p class="hero-by">Machine learning mini project by <strong>Syed Ahad Hussain</strong>, B.E. CSE (AI &amp; ML), Mohamed Sathak A.J. College of Engineering.</p>
+  </div>
+
+  <form class="predictor" onsubmit="return false" aria-labelledby="pred-title">
+    <h2 id="pred-title">Try the trained model</h2>
+    <p class="sub">The same tree from the project runs here in your browser.</p>
+    <div class="presets" role="group" aria-label="Example customers">
+      <button type="button" data-preset="report" aria-pressed="false">Example from the report</button>
+      <button type="button" data-preset="loyal" aria-pressed="false">Loyal, high income</button>
+      <button type="button" data-preset="browser" aria-pressed="false">Low income, few visits</button>
+    </div>
+    <div class="field"><label for="age">Age</label><output id="age-out" for="age"></output><input type="range" id="age" min="18" max="65" step="1" value="25"></div>
+    <div class="field"><label for="annual_income_inr">Annual income</label><output id="annual_income_inr-out" for="annual_income_inr"></output><input type="range" id="annual_income_inr" min="150000" max="1500000" step="10000" value="500000"></div>
+    <div class="field"><label for="previous_purchases">Previous purchases</label><output id="previous_purchases-out" for="previous_purchases"></output><input type="range" id="previous_purchases" min="0" max="15" step="1" value="3"></div>
+    <div class="field"><label for="website_visits">Website visits</label><output id="website_visits-out" for="website_visits"></output><input type="range" id="website_visits" min="0" max="30" step="1" value="10"></div>
+    <div class="field"><label for="discount_percent">Discount offered</label><output id="discount_percent-out" for="discount_percent"></output><input type="range" id="discount_percent" min="0" max="50" step="1" value="20"></div>
+    <div class="verdict" aria-live="polite">
+      <div class="verdict-top"><span id="verdict-label" class="verdict-label"></span><span id="verdict-pct" class="verdict-pct"></span></div>
+      <div class="gauge" aria-hidden="true"><div id="gauge-fill" class="gauge-fill"></div><div class="gauge-mid"></div></div>
+      <div class="gauge-note" aria-hidden="true"><span>0%</span><span>50% line</span><span>100%</span></div>
+      <ul id="path" class="path" aria-label="Questions the tree asked"></ul>
+      <p id="leaf-note" class="leaf-note"></p>
+    </div>
+    <p class="fine">The data is synthetic, so this shows how the method works. It is not advice about real customers.</p>
+  </form>
+</div></section>
+
+<section class="block" id="project" aria-labelledby="project-h"><div class="wrap two">
+  <div class="prose">
+    <h2 id="project-h">About the project</h2>
+    <p>Shops want to know which customers are likely to buy, so they can decide who to offer a discount and where to spend marketing effort. This project builds a small system that makes that prediction from five facts about a customer: age, annual income, previous purchases, website visits and the discount offered.</p>
+    <p>It is a binary classification problem. The answer is 1 (the customer buys) or 0 (the customer does not). A Decision Tree is used because its rules can be drawn, read and explained, which makes it a good first model to understand properly.</p>
+    <p>The project covers the whole workflow: loading data, exploring it, training, testing on unseen customers, predicting for a new customer and saving the model. The results section reports what worked and what did not.</p>
+  </div>
+  <dl class="facts">
+    <dt>Task</dt><dd>Predict purchase (yes or no)</dd>
+    <dt>Model</dt><dd>Decision Tree, maximum depth 4</dd>
+    <dt>Data</dt><dd>500 synthetic customers, 5 input features</dd>
+    <dt>Split</dt><dd>400 for training, 100 for testing</dd>
+    <dt>Test accuracy</dt><dd>62.0%</dd>
+    <dt>Tools</dt><dd>Python, Pandas, Scikit-learn, Joblib, Matplotlib</dd>
+  </dl>
+</div></section>
+
+<section class="block" id="data" aria-labelledby="data-h"><div class="wrap">
+  <div class="prose">
+    <h2 id="data-h">The data</h2>
+    <p>The file <code>customer_purchase_dataset.csv</code> has 500 rows and 6 columns, with no missing values. Each row is one hypothetical customer. The data was generated for this project, so it is not taken from any real shop or person.</p>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>age</td><td>Customer age in years</td></tr>
+      <tr><td>annual_income_inr</td><td>Annual income in rupees</td></tr>
+      <tr><td>previous_purchases</td><td>Number of earlier purchases</td></tr>
+      <tr><td>website_visits</td><td>Visits to the website</td></tr>
+      <tr><td>discount_percent</td><td>Discount offered, from 0 to 50 percent</td></tr>
+      <tr><td>purchased</td><td>Target: 1 if the customer bought, 0 if not</td></tr>
+    </tbody></table></div>
+  <div class="stack" style="margin-top:32px">
+    <div class="grid-2">
+      <figure><img src="assets/img/class_dist.png" width="750" height="540" alt="Bar chart: 333 customers purchased (66.6 percent) and 167 did not (33.4 percent)" loading="lazy"><figcaption>Two thirds of customers bought. A model that always guessed “buy” would already be right 66.6% of the time, so that is the number to beat.</figcaption></figure>
+      <figure><img src="assets/img/corr.png" width="960" height="750" alt="Correlation matrix of all features and the purchase outcome" loading="lazy"><figcaption>Every feature is only weakly linked to buying. Website visits (0.20) and annual income (0.19) are the strongest; age (0.04) is almost unrelated.</figcaption></figure>
+    </div>
+    <figure><img src="assets/img/boxplots.png" width="1930" height="586" alt="Box plots of each feature for customers who bought and who did not" loading="lazy"><figcaption>Buyers have somewhat higher income and more website visits, but the two groups overlap a lot, which already suggests that prediction will be hard.</figcaption></figure>
+    <div class="prose"><p>The features are spread evenly across their ranges, as expected from generated data. The histograms and summary statistics are in the <a href="docs/Customer_Purchase_Prediction_Report.pdf">full report</a>.</p></div>
+  </div>
+</div></section>
+
+<section class="block" id="method" aria-labelledby="method-h"><div class="wrap">
+  <h2 id="method-h">Method</h2>
+  <ol class="steps">
+    <li><b>Load the data</b>Read the CSV file into a Pandas table.</li>
+    <li><b>Separate inputs and target</b>The five customer facts are the inputs (X). The <code>purchased</code> column is the answer to predict (y).</li>
+    <li><b>Split 80:20</b>400 customers train the model and 100 are kept back for testing. The split is stratified, so both parts keep the same share of buyers.</li>
+    <li><b>Train a Decision Tree</b>The tree learns a set of yes-or-no questions, limited to depth 4 so it stays small and readable.</li>
+    <li><b>Evaluate</b>Predict the 100 unseen customers and measure accuracy, precision, recall and the confusion matrix.</li>
+    <li><b>Predict and save</b>Estimate the purchase probability for a new customer and save the model with Joblib.</li>
+  </ol>
+  <div class="prose" style="margin-top:12px">
+    <h3>How the tree chooses its questions</h3>
+    <p>At each step the tree picks the feature and cut-off that best separate buyers from non-buyers, for example “annual income of ₹7,59,307 or less?”. It measures how mixed a group is with the Gini impurity:</p>
+    <div class="formula">Gini = 1 − (p₀² + p₁²)</div>
+    <p>A group with only one class scores 0. A 50/50 group scores 0.5. The tree keeps the split that makes the groups purest. Without a depth limit it would keep splitting until it memorised the training data, which is why the depth is capped.</p>
+  </div>
+  <h3>The code</h3>
+  <div>
+    <div class="code-head"><span>customer_purchase_prediction.py</span><button type="button" id="copy-code">Copy code</button></div>
+    <pre class="code" tabindex="0" aria-label="Python source code"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">classification_report</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">joblib</span>
+
+<span class="c1"># Load the synthetic sample dataset</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"customer_purchase_dataset.csv"</span><span class="p">)</span>
+
+<span class="c1"># Separate input features and target</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"purchased"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"purchased"</span><span class="p">]</span>
+
+<span class="c1"># Split into training and testing sets</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.20</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+
+<span class="c1"># Train the Decision Tree model</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="c1"># Evaluate the model</span>
+<span class="n">predictions</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Accuracy:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">predictions</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"%"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span>
+    <span class="n">y_test</span><span class="p">,</span> <span class="n">predictions</span><span class="p">,</span>
+    <span class="n">target_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"No purchase"</span><span class="p">,</span> <span class="s2">"Purchase"</span><span class="p">],</span>
+    <span class="n">zero_division</span><span class="o">=</span><span class="mi">0</span>
+<span class="p">))</span>
+
+<span class="c1"># Predict for a new customer</span>
+<span class="n">new_customer</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span>
+    <span class="s2">"age"</span><span class="p">:</span> <span class="mi">25</span><span class="p">,</span>
+    <span class="s2">"annual_income_inr"</span><span class="p">:</span> <span class="mi">500000</span><span class="p">,</span>
+    <span class="s2">"previous_purchases"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+    <span class="s2">"website_visits"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s2">"discount_percent"</span><span class="p">:</span> <span class="mi">20</span>
+<span class="p">}])</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">new_customer</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">probability</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">new_customer</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Prediction:"</span><span class="p">,</span> <span class="s2">"Purchase likely"</span> <span class="k">if</span> <span class="n">result</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"Purchase unlikely"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Estimated purchase probability:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">probability</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"%"</span><span class="p">)</span>
+
+<span class="c1"># Save the trained model</span>
+<span class="n">joblib</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"customer_purchase_model.pkl"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Model saved as customer_purchase_model.pkl"</span><span class="p">)</span>
+</code></pre>
+  </div>
+</div></section>
+
+<section class="block" id="results" aria-labelledby="results-h"><div class="wrap">
+  <h2 id="results-h">Results</h2>
+  <div class="metrics">
+    <div class="metric warn"><b>62.0%</b><span>accuracy on 100 unseen customers</span></div>
+    <div class="metric"><b>0.84</b><span>recall for buyers: 56 of 67 found</span></div>
+    <div class="metric"><b>0.18</b><span>recall for non-buyers: 6 of 33 found</span></div>
+  </div>
+  <div class="grid-2">
+    <figure><img src="assets/img/terminal.png" width="1088" height="605" alt="Terminal output showing accuracy 62.0 percent, the classification report, and a prediction of purchase unlikely at 37.93 percent for the example customer" loading="lazy"><figcaption>Program output. For the example customer (age 25, income ₹5,00,000, 3 earlier purchases, 10 visits, 20% discount) the model predicts “purchase unlikely” at 37.93%.</figcaption></figure>
+    <figure><img src="assets/img/confusion.png" width="690" height="600" alt="Confusion matrix: 6 true negatives, 27 false positives, 11 false negatives, 56 true positives" loading="lazy"><figcaption>The model says “buy” far too often: it wrongly predicted a purchase for 27 of the 33 customers who did not buy.</figcaption></figure>
+  </div>
+  <div class="stack" style="margin-top:28px">
+    <figure><a href="assets/img/tree.png" target="_blank" rel="noopener" aria-label="Open the full-size decision tree image"><img src="assets/img/tree.png" width="3000" height="1350" alt="The learned Decision Tree of depth 4, first splitting on annual income" loading="lazy"></a><figcaption>The learned tree. The first question is about annual income, the most informative feature. Open the image in a new tab to zoom in.</figcaption></figure>
+    <div class="grid-2">
+      <figure><img src="assets/img/importance.png" width="900" height="540" alt="Bar chart of feature importance: annual income 0.372, website visits 0.247, previous purchases 0.164, age 0.163, discount 0.055" loading="lazy"><figcaption>Annual income and website visits matter most. The discount matters least.</figcaption></figure>
+      <div class="prose">
+        <h3 style="margin-top:0">What the results mean</h3>
+        <ul class="plain">
+          <li>The tree scores 77.8% on its training data but 62.0% on new data. It has partly memorised the training customers.</li>
+          <li>Its accuracy is below the 66.6% you get by always guessing “buy”.</li>
+          <li>With only 100 test customers, one accuracy figure can be off by about 5 points. The comparison below uses cross-validation for a steadier estimate.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="block" id="compare" aria-labelledby="compare-h"><div class="wrap">
+  <div class="prose">
+    <h2 id="compare-h">How it compares</h2>
+    <p>To judge the 62.0% fairly, the same data was used to test three other approaches with 5-fold cross-validation, which tests every customer exactly once.</p>
+  </div>
+  <div class="bars" role="list" aria-label="Cross-validated accuracy by model">
+    <div class="bar-row base" role="listitem"><span class="bar-name">Always guess “buy”</span><div class="bar-track"><div class="bar-fill" style="width:66.6%"></div></div><output>66.6%</output></div>
+    <div class="bar-row ours" role="listitem"><span class="bar-name">Decision Tree, depth 4 (this project)</span><div class="bar-track"><div class="bar-fill" style="width:65.6%"></div></div><output>65.6%</output></div>
+    <div class="bar-row" role="listitem"><span class="bar-name">Logistic Regression</span><div class="bar-track"><div class="bar-fill" style="width:70.2%"></div></div><output>70.2%</output></div>
+    <div class="bar-row" role="listitem"><span class="bar-name">Random Forest</span><div class="bar-track"><div class="bar-fill" style="width:70.4%"></div></div><output>70.4%</output></div>
+  </div>
+  <div class="grid-2">
+    <figure><img src="assets/img/depth.png" width="930" height="570" alt="Line chart: training accuracy keeps rising with tree depth while cross-validated accuracy peaks at depth 2 and then falls" loading="lazy"><figcaption>Deeper trees fit the training data better but predict new customers worse. Cross-validated accuracy peaks at depth 2 (67.8%).</figcaption></figure>
+    <div class="callout">
+      <p><strong>The honest finding.</strong> This tree does not beat the simple baseline. The five features carry only a weak signal in this synthetic data, so no model gets far above 70%.</p>
+      <p>The project is still useful as a worked example of the whole machine learning workflow, including how to check a result against a baseline instead of trusting one accuracy number.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <h3>Limitations and next steps</h3>
+    <ul class="plain">
+      <li>The data is synthetic and small, so results do not carry over to real customers.</li>
+      <li>Real purchase behaviour depends on more than five features, such as product, season and browsing history.</li>
+      <li>Next: use a real dataset, tune the depth with cross-validation, try ensembles, handle the class imbalance and check fairness and privacy before any real use.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="block" id="files" aria-labelledby="files-h"><div class="wrap">
+  <h2 id="files-h">Files and how to run it</h2>
+  <ul class="files">
+    <li><div><b>Full project report</b><span>PDF, 20 pages with code, output and analysis</span></div><a class="dl" href="docs/Customer_Purchase_Prediction_Report.pdf">Open PDF</a></li>
+    <li><div><b>Presentation slides</b><span>PowerPoint, 10 slides</span></div><a class="dl" href="docs/Customer_Purchase_Prediction_Slides.pptx" download>Download</a></li>
+    <li><div><b>Source code</b><span>customer_purchase_prediction.py</span></div><a class="dl" href="customer_purchase_prediction.py" download>Download</a></li>
+    <li><div><b>Dataset</b><span>customer_purchase_dataset.csv, 500 rows</span></div><a class="dl" href="customer_purchase_dataset.csv" download>Download</a></li>
+  </ul>
+  <h3>Run it on your computer</h3>
+  <div class="cmd">pip install -r requirements.txt<br>python customer_purchase_prediction.py</div>
+  <p class="muted" style="margin-top:12px;max-width:68ch">Keep the script and the CSV file in the same folder. Running it prints the accuracy and report, predicts for the example customer and saves <code>customer_purchase_model.pkl</code>.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><strong>Syed Ahad Hussain</strong><br>B.E. Computer Science and Engineering (AI &amp; ML), III Year<br>Mohamed Sathak A.J. College of Engineering, Chennai</div>
+  <img src="assets/img/college-logo.png" alt="Mohamed Sathak A J College of Engineering logo" width="168" height="46">
+</div></footer>
+<script src="assets/js/model.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
